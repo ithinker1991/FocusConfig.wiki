@@ -1,23 +1,23 @@
-工作交接
+# 工作交接
 
-analystic工程
+## analystic工程
 
-已经不在运行的代码
+### 已经不在运行的代码
 
 1. 新增设备首日访问情况 duokan_analytics/bin/cron.d/dumpNewDeviceFirstDayVisit
 2. 新增设备次日访问情况 duokan_analytics/bin/cron.d/dumpNewDeviceSecondDayVisit
 
 
 
-可以停掉的job
+### 可以停掉的job
 
 1. noop 相关的任务
 
 
 
-需要维护的代码
+### 需要维护的代码
 
-book_stat表
+#### book_stat表
 
 用途：
 
@@ -25,7 +25,9 @@ book_stat表
 
 stats上工厂开了一个handler，cms工程调用该url获取数据
 
-    (r"/stats/dash/book/get_stats", mr.BookStatHandler)
+```
+(r"/stats/dash/book/get_stats", mr.BookStatHandler)
+```
 
 展示界面：
 
@@ -48,21 +50,24 @@ analystic脚本目录：duokan_analytics/bin/cron.d/bookStats
 
 
 
-stats工程
+## stats工程
 
-用户集数据
+### 用户集数据
 
-实现逻辑
+#### 实现逻辑
 
 1. 使用hive作业，用户集合写入HDFS上
+
 2. hive作业结束进行有一个http回调，比如http://cms.duokan.com/stats/data/callback/user_task_wall_show?date=${date}
+
 3. 在stats上的handler被调用，从hdfs上cat出数据，写入redis，提供给前端或者客户端使用
 
-note: 每个用户集都需要配置一个唯一的key
+
+> note: 每个用户集都需要配置一个唯一的key
 
 
 
-关键Hive作业&脚本
+#### 关键Hive作业&脚本
 
 免费广告小说入口用户集 首页 在banner展示
 
@@ -80,7 +85,7 @@ http://dp.pt.xiaomi.com/job/job_details/36295
 
 
 
-任务墙广告用户集合，在我的->福利任务->小米贷款
+任务墙广告用户集合，在`我的->福利任务->小米贷款`
 
 duokan_stats/src/dp_callback/user_task_wall_show.py
 
@@ -88,44 +93,48 @@ http://dp.pt.xiaomi.com/job/job_details/47748
 
 
 
-当前有问题的数据
+### 当前有问题的数据
 
-用户统计
+#### 用户统计
 
-界面
+**界面**
 
 http://cms.duokan.com/stats/www/frame/dash/common_portal/user_stat_page.html
 
-数据来源
+**数据来源**
 
 1. 通过 dp_import.py 定时脚本，每天将 hive 定时作业中的数据导入 mysql 中
 
-已经在 VE 后台中提供的数据
+**已经在 VE 后台中提供的数据**
 
 1. 新增设备阅读
 2. 新增设备书城访问
 
-已经失效的数据
+
+
+**已经失效的数据**
 
 1. 30天内活跃设备数
 
 
 
-月销售数据
 
-界面
+
+#### 月销售数据
+
+**界面**
 
 http://cms.duokan.com/stats/www/frame/dash/common_portal/monthly_stats.html
 
-存在问题
+**存在问题**
 
 到2016年5月，没有之后的数据
 
 
 
-渠道监控
+#### 渠道监控
 
-界面  
+**界面**  
 
 http://cms.duokan.com/stats/www/frame/dash/common_portal/channel_quality_stats.html
 
@@ -133,18 +142,19 @@ http://cms.duokan.com/stats/www/frame/dash/common_portal/channel_quality_stats.h
 
 
 
-销售数据
+### 销售数据
 
-充值每日数据：BCChargeSumDaily
+#### 充值每日数据：BCChargeSumDaily
 
-通过两个hive作业分别填充不同的字段，使用 ON DUPLICATE KEY UPDATE 更新表字段
+通过两个hive作业分别填充不同的字段，使用 `ON DUPLICATE KEY UPDATE ` 更新表字段
 
 1. 完成 http://dp.pt.xiaomi.com/job/job_details/6758
 2. 创建 http://dp.pt.xiaomi.com/job/job_details/6759
 
 
 
-不同类型读物分天数据：ItemSumDaily，FictionSumDaily，BookSumDaily，ComicSumDaily
+
+#### 不同类型读物分天数据：ItemSumDaily，FictionSumDaily，BookSumDaily，ComicSumDaily
 
 cron job：daily_update_wr_stats.py
 
@@ -158,9 +168,10 @@ cron job：daily_update_wr_stats.py
 
 
 
-分时数据：ItemSumHourly，FictionSumDaily，BookSumDaily，UserChargeAggHourly
 
-每小时通过Hive作业更新表，使用 ON DUPLICATE KEY UPDATE 更新表字段
+#### 分时数据：ItemSumHourly，FictionSumDaily，BookSumDaily，UserChargeAggHourly
+
+每小时通过Hive作业更新表，使用 `ON DUPLICATE KEY UPDATE ` 更新表字段
 
 hive作业：
 
@@ -173,7 +184,7 @@ hive作业：
 
 
 
-图书统计，原创统计，漫画统计的单本或者多本统计
+#### 图书统计，原创统计，漫画统计的单本或者多本统计
 
 核心数据：ItemTransactionsDaily
 
@@ -183,79 +194,92 @@ hive作业：
 
 MapReduce脚本目录：duokan_stats/src/scripts/drop
 
-note：在数据表中有一个type字段，1 表示所有的数据包含抵扣的数据 2 不包含抵扣的逻辑 主要是展示给cp看的数据
+> note：在数据表中有一个type字段，1 表示所有的数据包含抵扣的数据 2 不包含抵扣的逻辑 主要是展示给cp看的数据
 
 
 
-ItemTransactionsDaily和ItemTransDaily的区别
+#### ItemTransactionsDaily和ItemTransDaily的区别
 
 1. ItemTransactionsDaily有抵扣逻辑，为type=2的为展示给cp方看的数据
 2. ItemTransDaily 完全依赖sale_trans_data，只用hive作业就能完成
 
 
 
-定时邮件
+**定时邮件**
 
-全局搜索导流情况
+**1. 全局搜索导流情况**
 
 duokan_stats/src/scripts/global_search_gainsharing.py
 
 数据来源：
 
-1. hive作业 http://dp.pt.xiaomi.com/job/job_details/31034
 
-
-
-android新增设备行为和质量报告
+**2. android新增设备行为和质量报告**
 
 duokan_stats/src/scripts/device_stats.py
 
-可以删除
+**可以删除**
 
+****
 
-
-Android 阅读人数变化排行
+**3. Android 阅读人数变化排行**
 
 duokan_stats/src/cron/android_item_read_delta.py
 
+基本没有改过
 
+****
 
-各平台任务数据
+**4. 各平台任务数据**
 
 duokan_stats/src/scripts/daily_user_task.py
 
+这个数据比较重要，主要提供给运营看的数据
 
+****
 
-匿名账户分设备消费和充值统计
+**5. 匿名账户分设备消费和充值统计**
 
 duokan_stats/src/scripts/daily_anonymous_channel_sale.py
 
+基本没有动过
 
+****
 
-全抵扣订单免除
+**6. 全抵扣订单免除**
 
 duokan_stats/src/scripts/daily_drop_status.py
 
+**pp负责的数据**
 
+****
 
-签到用户后续7日签到详情
+**7. 签到用户后续7日签到详情**
 
 duokan_stats/src/scripts/weekly_sign_status.py
 
+基本没有动过
 
+****
 
-统计：每日书币、章节券、畅读发放及使用情况
+**8. 统计：每日书币、章节券、畅读发放及使用情况**
 
 duokan_stats/src/scripts/daily_dump_bc_award_info.py
 
+**没有动过**
 
+****
 
-各平台搜索数据分析
+**9. 各平台搜索数据分析**
 
 duokan_stats/src/scripts/weekly_search_report.py
 
+有时月初桶爷会来问一下数据
 
+****
 
-新手福利任务统计
+**10. 新手福利任务统计**
 
 duokan_stats/src/scripts/new_device_task_stat.py
+
+李维嘉跟的东西，和新手福利相关
